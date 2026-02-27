@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainy City Bio Link</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- 1. The Background Layers for WebGL Rain -->
+    <!-- The source image (crossorigin anonymous is required for canvas to read it) -->
+    <img id="custom-bg" crossorigin="anonymous" src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1920&q=80" alt="City Background">
+    
+    <!-- The Canvas where raindrops.js will draw the water -->
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- A dark overlay to ensure the UI is readable over the bright city -->
+    <div id="color-overlay"></div>
+
+    <!-- 2. The Mobile UI Layout -->
+    <main class="mobile-wrapper">
+        
+        <!-- Profile Panel -->
+        <header class="glass-panel profile-panel">
+            <div class="avatar-container">
+                <img src="https://i.pravatar.cc/150?img=11" alt="John Doe" class="avatar">
+            </div>
+            <h1 class="name">John Doe</h1>
+            
+            <div class="tags-container">
+                <span class="tag">Designer</span>
+                <span class="tag">Software</span>
+                <span class="tag">Thinker</span>
+            </div>
+        </header>
+
+        <!-- Links Panel -->
+        <section class="glass-panel links-panel">
+            <a href="#" class="link-btn" onclick="triggerLoading(this, event)">
+                <span class="btn-text">LINK 1</span>
+                <div class="spinner"></div>
+            </a>
+            
+            <a href="#" class="link-btn" onclick="triggerLoading(this, event)">
+                <span class="btn-text">LINK 2</span>
+                <div class="spinner"></div>
+            </a>
+            
+            <a href="#" class="link-btn" onclick="triggerLoading(this, event)">
+                <span class="btn-text">LINK 3</span>
+                <div class="spinner"></div>
+            </a>
+            
+            <a href="#" class="link-btn" onclick="triggerLoading(this, event)">
+                <span class="btn-text">LINK 4</span>
+                <div class="spinner"></div>
+            </a>
+
+            <!-- Social Icons -->
+            <div class="social-row">
+                <a href="#" class="social-circle"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" class="social-circle"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="social-circle"><i class="fa-brands fa-dribbble"></i></a>
+                <a href="#" class="social-circle"><i class="fa-brands fa-github"></i></a>
+                <a href="#" class="social-circle"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 3. Scripts -->
+    <!-- Load the Raindrops WebGL Library -->
+    <script src="https://fyildiz1974.github.io/web/files/raindrops.js"></script>
+    
+    <script>
+        // --- BUTTON LOADING ANIMATION (Client's tiny JS requirement) ---
+        function triggerLoading(btn, event) {
+            event.preventDefault();
+            if(btn.classList.contains('is-loading')) return;
+            btn.classList.add('is-loading');
+            setTimeout(() => { btn.classList.remove('is-loading'); }, 2000);
+        }
+
+        // --- RAINDROPS.JS INITIALIZATION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const bgImg = document.getElementById('custom-bg');
+            const canvas = document.getElementById('bg-canvas');
+            
+            function initRain() {
+                // Set canvas size to screen size
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                // Fire up the WebGL engine from your codepen config
+                new Raindrops(canvas, canvas.width, canvas.height, {
+                    renderDropsOnTop: true,
+                    brightness: 1.04,
+                    alphaMultiply: 6,
+                    alphaSubtract: 3,
+                    minR: 10,
+                    maxR: 40,
+                    rainChance: 0.35,
+                    rainLimit: 6,
+                    dropletsRate: 50,
+                    dropletsSize: [3, 5.5],
+                    trailRate: 1,
+                    trailScaleRange: [0.2, 0.45],
+                    fg: bgImg,
+                    bg: bgImg
+                });
+            }
+
+            // WebGL needs the image to be fully loaded first to use it as a texture
+            if (bgImg.complete) {
+                initRain();
+            } else {
+                bgImg.addEventListener('load', initRain);
+            }
+
+            // Handle browser resizing
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                // Note: raindrops.js normally requires re-initialization on resize, 
+                // but for a mobile-first UI view, this prevents stretching.
+            });
+        });
+    </script>
+</body>
+</html>

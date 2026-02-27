@@ -1,0 +1,231 @@
+/* =========================================
+   BASE RESET
+========================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    background: #111;
+}
+
+/* =========================================
+   BACKGROUND & CANVAS LAYERING (CRITICAL)
+========================================= */
+#custom-bg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    min-width: 100vw;
+    min-height: 100vh;
+    transform: translate(-50%, -50%) scale(1.05); /* scale hides edge bleeding */
+    object-fit: cover;
+    z-index: 0; /* Bottom layer */
+    filter: blur(5px) brightness(0.7); /* Base blur before raindrops applies texture */
+}
+
+#bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1; /* Middle layer: Above image, below UI */
+    pointer-events: none; /* Let clicks pass through to the buttons */
+}
+
+#color-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2;
+    background: rgba(15, 20, 30, 0.4); /* Dark tint to make UI readable */
+    pointer-events: none;
+}
+
+/* =========================================
+   MOBILE UI LAYOUT
+========================================= */
+.mobile-wrapper {
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 10; /* Top layer: Above everything */
+    position: relative;
+}
+
+/* =========================================
+   PREMIUM GLASSMORPHISM PANELS
+========================================= */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.profile-panel {
+    padding: 30px 20px;
+}
+
+.avatar-container {
+    width: 85px;
+    height: 85px;
+    border-radius: 22px;
+    padding: 3px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.4), rgba(255,255,255,0.0));
+    margin-bottom: 15px;
+}
+
+.avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 19px;
+    object-fit: cover;
+}
+
+.name {
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.tags-container {
+    display: flex;
+    gap: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 6px 18px;
+    background: rgba(0,0,0,0.3);
+}
+
+.tag {
+    color: #ddd;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.links-panel {
+    padding: 25px 20px;
+    gap: 12px;
+}
+
+/* =========================================
+   "ALIVE" BUTTONS (Client Requirement)
+========================================= */
+.link-btn {
+    width: 100%;
+    position: relative;
+    background: rgba(20, 30, 45, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    text-decoration: none;
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.link-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(102, 204, 255, 0.5);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+}
+
+.link-btn:active {
+    transform: translateY(2px) scale(0.97); 
+}
+
+/* Loading Spinner CSS */
+.btn-text {
+    transition: opacity 0.3s ease;
+}
+
+.spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,0.2);
+    border-top-color: #6cf; /* Light blue spinner */
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.link-btn.is-loading {
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.link-btn.is-loading .btn-text {
+    opacity: 0;
+}
+
+.link-btn.is-loading .spinner {
+    opacity: 1;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* =========================================
+   SOCIAL CIRCLES
+========================================= */
+.social-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.social-circle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 42px;
+    height: 42px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #111;
+    border-radius: 50%;
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.social-circle:hover {
+    transform: translateY(-3px) scale(1.1);
+    background: #fff;
+    box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+}
